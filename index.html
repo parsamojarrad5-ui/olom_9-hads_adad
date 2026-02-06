@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PRIVATE APK — بازی های آموزشی</title>
+<style>
+/* ———————————————————————————————
+   متغیرها و رنگ‌های پایه
+——————————————————————————————— */
+:root{
+  --bg:#000000;
+  --bg-blue:#00121f;
+  --bg-green:#00140f;
+  --bg-yellow:#1a1500;
+  --bg-red:#1f0000;
+
+  --panel:#0b0d14;
+  --panel2:#11131a;
+  --text:#e6f3ff;
+
+  --accent:#00f5ff;
+  --accent2:#00ff88;
+  --accent3:#ffdd55;
+  --accent4:#ff5555;
+
+  --warn:#ffdd55;
+  --danger:#ff3b3b;
+  --good:#32ff7e;
+
+  --shadow:0 12px 34px rgba(0,0,0,.5);
+  --borderA:rgba(0,245,255,.26);
+  --borderB:rgba(0,255,136,.22);
+  --borderC:rgba(255,85,85,.26);
+}
+
+/* ———————————————————————————————
+   مودال انتخاب بازی با دکمه‌های نئونی و خطوط متحرک
+——————————————————————————————— */
+.game-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+/* خطوط متحرک پشت مودال */
+.game-modal::before {
+  content: '';
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  background: 
+    linear-gradient(90deg, transparent 50%, rgba(0,245,255,0.05) 50%),
+    linear-gradient(transparent 50%, rgba(0,255,136,0.05) 50%);
+  background-size: 60px 60px;
+  animation: gameGridMove 20s linear infinite;
+  z-index: -1;
+}
+
+@keyframes gameGridMove {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(-30px, -30px) rotate(0.5deg); }
+}
+
+.game-container {
+  background: linear-gradient(180deg, rgba(10,12,20,0.95), rgba(5,7,15,0.98));
+  border: 2px solid var(--accent);
+  border-radius: 24px;
+  padding: 40px 30px;
+  text-align: center;
+  max-width: 700px;
+  width: 90%;
+  box-shadow: 
+    0 20px 60px rgba(0,245,255,0.3),
+    0 0 100px rgba(0,255,136,0.2),
+    inset 0 0 50px rgba(0,245,255,0.1);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+/* افکت نئونی دور کانتینر */
+.game-container::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #00f5ff, #00ff88, #ff5555, #00f5ff);
+  border-radius: 26px;
+  z-index: -1;
+  filter: blur(10px);
+  opacity: 0.5;
+  animation: gameBorderGlow 3s linear infinite;
+}
+
+@keyframes gameBorderGlow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.8; }
+}
+
+.game-title {
+  font-size: 36px;
+  margin-bottom: 20px;
+  background: linear-gradient(90deg, #00f5ff, #00ff88, #ff5555);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 900;
+  text-shadow: 0 0 20px rgba(0,245,255,0.5);
+  letter-spacing: 1px;
+  animation: titleGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+  0% { text-shadow: 0 0 20px rgba(0,245,255,0.5); }
+  100% { text-shadow: 0 0 30px rgba(0,255,136,0.7), 0 0 40px rgba(255,85,85,0.4); }
+}
+
+.game-subtitle {
+  font-size: 18px;
+  color: #a8ffea;
+  margin-bottom: 40px;
+  opacity: 0.9;
+  line-height: 1.6;
+  animation: subtitleFade 3s ease-in-out infinite;
+}
+
+@keyframes subtitleFade {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+.game-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+  margin: 30px 0;
+}
+
+@media (max-width: 600px) {
+  .game-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* دکمه‌های نئونی برای انتخاب بازی */
+.game-btn-neon {
+  position: relative;
+  border: none;
+  border-radius: 16px;
+  padding: 30px 20px;
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #001316;
+  box-shadow: 
+    0 10px 30px rgba(0,245,255,0.3),
+    0 0 20px rgba(0,255,136,0.2);
+  overflow: hidden;
+  z-index: 1;
+  min-height: 180px;
+  animation: buttonFloat 3s ease-in-out infinite;
+}
+
+@keyframes buttonFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* افکت هاله نور */
+.game-btn-neon::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background: linear-gradient(45deg, #00f5ff, #00ff88, #ff5555, #00f5ff);
+  border-radius: 20px;
+  z-index: -1;
+  filter: blur(15px);
+  opacity: 0.6;
+  animation: btnPulse 2s infinite;
+}
+
+@keyframes btnPulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.02); }
+}
+
+/* خطوط متحرک روی دکمه */
+.game-btn-neon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transition: left 0.7s ease;
+}
+
+.game-btn-neon:hover::after {
+  left: 100%;
+}
+
+.game-btn-neon:hover {
+  transform: translateY(-15px) scale(1.08);
+  box-shadow: 
+    0 20px 50px rgba(0,245,255,0.5),
+    0 0 40px rgba(0,255,136,0.4);
+  animation: none;
+}
+
+.game-btn-neon:active {
+  transform: translateY(0) scale(1);
+}
+
+.game-btn-neon .game-icon {
+  font-size: 48px;
+  filter: drop-shadow(0 0 10px rgba(255,255,255,0.7));
+  animation: iconSpin 4s linear infinite;
+}
+
+@keyframes iconSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.game-btn-neon .game-name {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.game-btn-neon .game-desc {
+  font-size: 14px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+/* رنگ‌های مختلف برای دکمه‌های بازی */
+.game-btn-neon.math {
+  background: linear-gradient(135deg, #00f5ff 0%, #0077ff 50%, #00aaff 100%);
+  animation-delay: 0s;
+}
+
+.game-btn-neon.science {
+  background: linear-gradient(135deg, #ff5555 0%, #ffaa00 50%, #ffff55 100%);
+  animation-delay: 0.5s;
+}
+
+.game-note {
+  margin-top: 25px;
+  opacity: 0.8;
+  font-size: 14px;
+  color: #a8ffea;
+  line-height: 1.6;
+  padding: 10px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  border: 1px solid rgba(0,245,255,0.2);
+  animation: notePulse 4s ease-in-out infinite;
+}
+
+@keyframes notePulse {
+  0%, 100% { border-color: rgba(0,245,255,0.2); }
+  50% { border-color: rgba(0,255,136,0.4); }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ———————————————————————————————
+   انیمیشن‌های جدید برای دکمه‌ها
+——————————————————————————————— */
+@keyframes rainbowBorder {
+  0% { border-color: #00f5ff; }
+  25% { border-color: #00ff88; }
+  50% { border-color: #ffdd55; }
+  75% { border-color: #ff5555; }
+  100% { border-color: #00f5ff; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes rotate3D {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 10px #00f5ff; }
+  50% { box-shadow: 0 0 20px #00ff88, 0 0 30px #ff5555; }
+}
+
+/* ———————————————————————————————
+   پایه و پس‌زمینه‌های مختلف
+——————————————————————————————— */
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;color:var(--text);
+  font-family:Vazirmatn, IRANSans, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Noto Sans', 'Noto Sans JP', sans-serif;
+  overflow-y:auto; overflow-x:hidden;
+  background-color: var(--bg);
+  transition: background-color 800ms ease, background-image 800ms ease;
+}
+
+/* حالت‌های مختلف پس‌زمینه (از تنظیمات) */
+body.bg-neon-dark{
+  background-color:#020617;
+  background-image:radial-gradient(circle at top,#020617,#000000);
+}
+body.bg-neon-white{
+  background-color:#f9fafb;
+  background-image:radial-gradient(circle at top,#e5f2ff,#ffffff);
+  color:#020617;
+}
+body.bg-galaxy{
+  background-color:#020014;
+  background-image:
+    radial-gradient(circle at 10% 20%,rgba(56,189,248,.35),transparent 55%),
+    radial-gradient(circle at 80% 10%,rgba(244,114,182,.35),transparent 55%),
+    radial-gradient(circle at 50% 80%,rgba(52,211,153,.35),transparent 55%),
+    radial-gradient(circle at 0% 100%,rgba(59,130,246,.25),transparent 55%);
+}
+body.bg-3d{
+  background-color:#020617;
+  background-image:
+    linear-gradient(135deg,rgba(15,23,42,1) 0%,rgba(15,23,42,.4) 40%,rgba(15,23,42,1) 100%),
+    radial-gradient(circle at 0% 0%,rgba(56,189,248,.25),transparent 55%),
+    radial-gradient(circle at 100% 100%,rgba(34,197,94,.25),transparent 55%);
+}
+
+/* ———————————————————————————————
+   هدر
+——————————————————————————————— */
+.header{
+  position:sticky;top:0;left:0;right:0;z-index:6;text-align:center;
+  padding:12px 0; backdrop-filter:blur(8px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(0,245,255,0.2);
+  animation: headerGlow 3s ease-in-out infinite;
+}
+
+@keyframes headerGlow {
+  0%, 100% { border-bottom-color: rgba(0,245,255,0.2); }
+  50% { border-bottom-color: rgba(0,255,136,0.4); }
+}
+
+.logo{
+  display:inline-block;padding:8px 18px;border-radius:14px;
+  font-weight:900;letter-spacing:.8px;font-size:28px;
+  background:linear-gradient(90deg,#00f5ff,#00ff88,#ff5555);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 18px rgba(0,245,255,.55), 0 0 28px rgba(255,85,85,.35);
+  filter:drop-shadow(0 6px 16px rgba(0,0,0,.4));
+  user-select:none;
+  animation: logoRainbow 4s linear infinite;
+}
+
+@keyframes logoRainbow {
+  0% { background: linear-gradient(90deg,#00f5ff,#00ff88,#ff5555); }
+  33% { background: linear-gradient(90deg,#ff5555,#00f5ff,#00ff88); }
+  66% { background: linear-gradient(90deg,#00ff88,#ff5555,#00f5ff); }
+  100% { background: linear-gradient(90deg,#00f5ff,#00ff88,#ff5555); }
+}
+
+.back-to-menu {
+  padding: 8px 16px;
+  background: rgba(0,245,255,0.1);
+  border: 1px solid var(--borderA);
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  color: var(--text);
+  text-decoration: none;
+  animation: backButtonPulse 2s ease-in-out infinite;
+}
+
+@keyframes backButtonPulse {
+  0%, 100% { 
+    background: rgba(0,245,255,0.1);
+    box-shadow: 0 0 10px rgba(0,245,255,0.2);
+  }
+  50% { 
+    background: rgba(0,245,255,0.2);
+    box-shadow: 0 0 20px rgba(0,245,255,0.4);
+  }
+}
+
+.back-to-menu:hover {
+  background: rgba(0,245,255,0.3);
+  transform: translateY(-3px) scale(1.05);
+  animation: none;
+}
+
+/* ———————————————————————————————
+   بوم پس‌زمینه متحرک
+——————————————————————————————— */
+#bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+}
+
+/* ———————————————————————————————
+   کانتینر بازی
+——————————————————————————————— */
+.game-content {
+  position:relative;z-index:2;
+  padding:10px 20px 40px;
+  width:100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ———————————————————————————————
+   پنل‌های بازی حدس عدد
+——————————————————————————————— */
+.panel{
+  flex:2;min-width:320px;max-width:880px;
+  background:linear-gradient(180deg,rgba(10,12,20,.68),rgba(10,12,20,.46));
+  border:1px solid var(--borderA);
+  border-radius:18px;padding:18px;
+  box-shadow:var(--shadow);backdrop-filter:blur(6px);
+  animation: panelFloat 6s ease-in-out infinite;
+}
+
+@keyframes panelFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.sidebar{
+  flex:1;min-width:280px;max-width:400px;
+  background:linear-gradient(180deg,rgba(12,14,22,.68),rgba(12,14,22,.46));
+  border:1px solid var(--borderB);
+  border-radius:18px;padding:14px;
+  box-shadow:var(--shadow);backdrop-filter:blur(6px);
+  animation: sidebarFloat 8s ease-in-out infinite;
+}
+
+@keyframes sidebarFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* ———————————————————————————————
+   نوار بالا و قلب‌ها (با انیمیشن)
+——————————————————————————————— */
+.topbar{
+  display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px
+}
+.hearts{
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center;
+  max-width:100%;
+}
+@keyframes heartPop{
+  0%{transform:scale(.4);opacity:0;}
+  60%{transform:scale(1.3);opacity:1;}
+  100%{transform:scale(1);opacity:1;}
+}
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+.heart{
+  font-size:22px;
+  filter:drop-shadow(0 3px 6px rgba(255,85,85,.4));
+  transition:transform .16s ease, opacity .16s ease;
+  animation:heartPop .25s ease, heartBeat 1.5s infinite;
+}
+.infoText{opacity:.85;font-size:12px}
+/* ———————————————————————————————
+   دکمه‌های نئونی با انیمیشن
+——————————————————————————————— */
+.btn{
+  position:relative;border:none;border-radius:14px;cursor:pointer;
+  padding:10px 14px;font-weight:800;
+  color:#001316;letter-spacing:.5px;
+  background:linear-gradient(90deg,#00f5ff 0%,#00ff88 50%,#ff5555 100%);
+  box-shadow:0 8px 22px rgba(0,255,180,.25);
+  transition:all 0.3s ease;
+  user-select:none;
+  animation: btnGlow 2s ease-in-out infinite;
+}
+@keyframes btnGlow {
+  0%, 100% { 
+    box-shadow: 0 8px 22px rgba(0,255,180,.25),
+                0 0 10px rgba(0,245,255,0.3);
+  }
+  50% { 
+    box-shadow: 0 8px 30px rgba(0,255,180,.4),
+                0 0 20px rgba(0,255,136,0.5),
+                0 0 30px rgba(255,85,85,0.3);
+  }
+}
+.btn::before{
+  content:"";position:absolute;inset:-2px;border-radius:16px;
+  background:conic-gradient(from 180deg,#00f5ff,#00ff88,#ff5555,#00f5ff);
+  filter:blur(10px);opacity:.35;z-index:-1;
+  animation: rotateBorder 3s linear infinite;
+}
+@keyframes rotateBorder {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.btn:hover{
+  transform:translateY(-5px) scale(1.05);
+  filter:saturate(1.3);
+  animation: btnHoverGlow 0.5s ease forwards;
+}
+@keyframes btnHoverGlow {
+  0% { 
+    box-shadow: 0 8px 22px rgba(0,255,180,.25);
+  }
+  100% { 
+    box-shadow: 0 15px 40px rgba(0,245,255,0.4),
+                0 0 30px rgba(0,255,136,0.4),
+                0 0 40px rgba(255,85,85,0.3);
+  }
+}
+.btn:active{transform:translateY(0) scale(1);}
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.3);animation:none;}
+
+.btn-buy{
+  padding:8px 12px;border-radius:12px;font-size:12px;
+  background:linear-gradient(90deg,#ff7f50,#ffdd55);
+  box-shadow:0 6px 18px rgba(255,140,0,.35);
+  color:#2b1700;letter-spacing:.2px;
+  animation: buyPulse 3s ease-in-out infinite;
+}
+@keyframes buyPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.btn-guess{
+  height:60px;font-size:22px;border-radius:14px;margin-top:10px;
+  background:linear-gradient(90deg,#00f5ff,#00ff88);
+  color:#001316;
+  animation: guessShake 2s ease-in-out infinite;
+}
+@keyframes guessShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.btn-settings{font-size:12px;margin-top:10px}
+.btn-restart{
+  background:linear-gradient(90deg,#ff6bd6,#ffdd55);
+  color:#251000;border-radius:12px;padding:10px 14px;
+  animation: restartSpin 4s linear infinite;
+}
+@keyframes restartSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ———————————————————————————————
+   ورودی و شمارنده
+——————————————————————————————— */
+.inputRow{margin-top:12px;display:grid;grid-template-columns:1fr;gap:10px}
+.inputRow input[type="number"]{
+  height:54px;border-radius:12px;border:1px solid var(--borderA);
+  background:rgba(16,18,26,.7);color:var(--text);
+  padding:0 14px;font-size:18px;outline:none;
+  box-shadow:inset 0 0 18px rgba(0,255,136,.08);
+  transition: all 0.3s ease;
+  animation: inputGlow 4s ease-in-out infinite;
+}
+@keyframes inputGlow {
+  0%, 100% { 
+    border-color: rgba(0,245,255,0.26);
+    box-shadow: inset 0 0 18px rgba(0,255,136,.08),
+                0 0 10px rgba(0,245,255,0.1);
+  }
+  50% { 
+    border-color: rgba(0,255,136,0.4);
+    box-shadow: inset 0 0 25px rgba(0,255,136,.15),
+                0 0 20px rgba(0,255,136,0.3);
+  }
+}
+.guessBadge{
+  display:inline-block;margin-right:8px;padding:4px 10px;border-radius:999px;
+  background:rgba(0,245,255,.14);color:var(--accent);font-size:12px;
+  animation: badgePulse 2s ease-in-out infinite;
+}
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* ———————————————————————————————
+   وضعیت پیام‌ها
+——————————————————————————————— */
+.status{
+  margin-top:10px;padding:12px;border-radius:12px;min-height:48px;
+  background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.18);
+  line-height:1.7;
+  animation: statusFloat 5s ease-in-out infinite;
+}
+@keyframes statusFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.status.good{
+  background:rgba(50,255,126,.12);border-color:rgba(50,255,126,.35);color:var(--good);
+  animation: goodPulse 2s ease-in-out infinite;
+}
+@keyframes goodPulse {
+  0%, 100% { 
+    background: rgba(50,255,126,.12);
+    box-shadow: 0 0 10px rgba(50,255,126,.2);
+  }
+  50% { 
+    background: rgba(50,255,126,.2);
+    box-shadow: 0 0 20px rgba(50,255,126,.4);
+  }
+}
+.status.bad{
+  background:rgba(255,59,59,.12);border-color:rgba(255,59,59,.35);color:var(--danger);
+  animation: badShake 0.5s ease, badPulse 2s ease-in-out infinite;
+}
+@keyframes badShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+@keyframes badPulse {
+  0%, 100% { 
+    background: rgba(255,59,59,.12);
+    box-shadow: 0 0 10px rgba(255,59,59,.2);
+  }
+  50% { 
+    background: rgba(255,59,59,.2);
+    box-shadow: 0 0 20px rgba(255,59,59,.4);
+  }
+}
+.status.warn{
+  background:rgba(255,221,85,.14);border-color:rgba(255,221,85,.35);color:#d29b00;
+  animation: warnPulse 2s ease-in-out infinite;
+}
+@keyframes warnPulse {
+  0%, 100% { 
+    background: rgba(255,221,85,.14);
+    box-shadow: 0 0 10px rgba(255,221,85,.2);
+  }
+  50% { 
+    background: rgba(255,221,85,.25);
+    box-shadow: 0 0 20px rgba(255,221,85,.4);
+  }
+}
+
+/* ———————————————————————————————
+   تنظیمات
+——————————————————————————————— */
+.settingsCard{
+  display:none;margin-top:10px;padding:12px;border-radius:14px;
+  background:rgba(18,20,28,.7);border:1px solid var(--borderB);
+  animation: settingsSlide 0.5s ease;
+}
+@keyframes settingsSlide {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.settingsCard h4{margin:0 0 8px 0;font-size:16px;color:#a8ffea}
+.settingsCard p{margin:4px 0;color:#cfeef6}
+.settingsRow{display:flex;gap:8px;margin-top:8px}
+.settingsRow input{
+  flex:1;height:42px;border-radius:10px;border:1px solid var(--borderA);
+  background:rgba(12,14,22,.6);color:var(--text);padding:0 12px
+}
+.settingsRow button{padding:10px 14px;border-radius:10px}
+
+/* ———————————————————————————————
+   امتیاز و شروع دوباره
+——————————————————————————————— */
+.final{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px
+}
+.scoreBox{
+  padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.18);min-height:44px;
+  animation: scoreBounce 3s ease-in-out infinite;
+}
+@keyframes scoreBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* ———————————————————————————————
+   سایدبار
+——————————————————————————————— */
+.sidebar h3{
+  margin:0 0 10px 0;font-size:16px;font-weight:800;color:#a8ffea;letter-spacing:.4px;
+  animation: titleColorChange 4s linear infinite;
+}
+@keyframes titleColorChange {
+  0% { color: #a8ffea; }
+  33% { color: #ffaaaa; }
+  66% { color: #ffffaa; }
+  100% { color: #a8ffea; }
+}
+.guessList{
+  list-style:none;margin:0;padding:0;max-height:48vh;overflow:auto;
+  border:1px solid var(--borderA);border-radius:12px;background:rgba(255,255,255,.04)
+}
+.guessList li{
+  padding:8px 10px;border-bottom:1px dashed rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:space-between;
+  animation: listItemAppear 0.3s ease;
+}
+@keyframes listItemAppear {
+  from { transform: translateX(-20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.guessList li:last-child{border-bottom:none}
+.guessMeta{display:flex;gap:8px;align-items:center}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px}
+.badge-high{background:rgba(255,99,132,.2);color:#ff6384}
+.badge-low{background:rgba(54,162,235,.2);color:#36a2eb}
+.badge-ok{background:rgba(75,192,192,.2);color:#4bc0c0}
+.badge-warn{background:rgba(255,221,85,.22);color:#d29b00}
+.badge-red-card{background:rgba(255,59,59,.3);color:#ff3b3b}
+
+.countBox{
+  margin-top:10px;padding:8px 10px;border-radius:12px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18)
+}
+
+.menu{margin-top:14px;display:grid;gap:10px}
+.menuGroupTitle{opacity:.85;font-size:12px;margin-top:6px}
+.menuBtn{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px;border-radius:12px;cursor:pointer;
+  color:#cfeef6;background:linear-gradient(180deg,rgba(14,16,24,.8),rgba(14,16,24,.6));
+  border:1px solid var(--borderB);
+  box-shadow:0 6px 16px rgba(0,0,0,.35);transition:.3s ease;
+  animation: menuBtnFloat 6s ease-in-out infinite;
+}
+@keyframes menuBtnFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.menuBtn:hover{
+  transform:translateY(-8px) scale(1.05);
+  background:linear-gradient(180deg,rgba(20,22,30,.9),rgba(20,22,30,.7));
+  box-shadow:0 10px 25px rgba(0,245,255,0.3);
+  animation: none;
+}
+.menuIcon{
+  width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-right:12px solid #00ff88;
+  filter:drop-shadow(0 0 6px rgba(0,255,136,.6));
+  animation: iconColorChange 3s linear infinite;
+}
+@keyframes iconColorChange {
+  0% { border-right-color: #00ff88; }
+  33% { border-right-color: #00f5ff; }
+  66% { border-right-color: #ff5555; }
+  100% { border-right-color: #00ff88; }
+}
+.menuText{font-weight:800;letter-spacing:.4px}
+
+/* ———————————————————————————————
+   اسکرول‌بار سفارشی
+——————————————————————————————— */
+.sidebar .guessList::-webkit-scrollbar{width:10px}
+.sidebar .guessList::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#00f5ff,#00ff88,#ff5555);border-radius:10px;
+  animation: scrollbarRainbow 4s linear infinite;
+}
+@keyframes scrollbarRainbow {
+  0% { background: linear-gradient(180deg,#00f5ff,#00ff88,#ff5555); }
+  33% { background: linear-gradient(180deg,#ff5555,#00f5ff,#00ff88); }
+  66% { background: linear-gradient(180deg,#00ff88,#ff5555,#00f5ff); }
+  100% { background: linear-gradient(180deg,#00f5ff,#00ff88,#ff5555); }
+}
+
+/* ———————————————————————————————
+   استایل‌های بازی علوم
+——————————————————————————————— */
+.science-container {
+  background: linear-gradient(180deg, rgba(10,12,20,0.95), rgba(5,7,15,0.98));
+  border: 2px solid var(--accent4);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  margin-bottom: 20px;
+  animation: scienceContainerFloat 5s ease-in-out infinite;
+}
+
+@keyframes scienceContainerFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.science-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.science-header h1 {
+  font-size: 32px;
+  background: linear-gradient(90deg, #ff5555, #ffaa00, #ffff55);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 10px;
+  animation: scienceTitleGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes scienceTitleGlow {
+  0% { text-shadow: 0 0 20px rgba(255,85,85,0.5); }
+  100% { text-shadow: 0 0 30px rgba(255,170,0,0.7), 0 0 40px rgba(255,255,85,0.4); }
+}
+
+.science-header p {
+  color: #ffaaaa;
+  font-size: 16px;
+  line-height: 1.6;
+  animation: scienceTextPulse 3s ease-in-out infinite;
+}
+
+@keyframes scienceTextPulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+/* بخش‌های بازی علوم */
+.science-section {
+  background: rgba(20,22,30,0.7);
+  border: 2px solid rgba(255,85,85,0.2);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+  animation: sectionFloat 4s ease-in-out infinite;
+}
+
+@keyframes sectionFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.section-title {
+  color: #ffaaaa;
+  margin-bottom: 15px;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: sectionTitleColor 3s linear infinite;
+}
+
+@keyframes sectionTitleColor {
+  0% { color: #ffaaaa; }
+  50% { color: #ffffaa; }
+  100% { color: #ffaaaa; }
+}
+
+.section-content {
+  color: #ffcccc;
+  line-height: 1.6;
+}
+
+/* دکمه‌های بخش علوم */
+.science-btn {
+  position: relative;
+  padding: 15px 25px;
+  background: linear-gradient(135deg, #ff5555 0%, #ffaa00 100%);
+  border: none;
+  border-radius: 12px;
+  color: #2b1700;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px;
+  margin: 10px 0;
+  animation: scienceBtnGlow 2s ease-in-out infinite, scienceBtnFloat 3s ease-in-out infinite;
+}
+
+@keyframes scienceBtnGlow {
+  0%, 100% { 
+    box-shadow: 0 0 15px rgba(255,85,85,0.3);
+  }
+  50% { 
+    box-shadow: 0 0 25px rgba(255,170,0,0.5),
+                0 0 35px rgba(255,85,85,0.4);
+  }
+}
+
+@keyframes scienceBtnFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.science-btn:hover {
+  transform: translateY(-10px) scale(1.1);
+  animation: scienceBtnHover 0.5s ease forwards;
+}
+
+@keyframes scienceBtnHover {
+  0% { 
+    box-shadow: 0 0 15px rgba(255,85,85,0.3);
+  }
+  100% { 
+    box-shadow: 0 0 35px rgba(255,170,0,0.7),
+                0 0 45px rgba(255,85,85,0.5),
+                0 0 55px rgba(255,255,85,0.3);
+  }
+}
+
+.science-btn::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #ff5555, #ffaa00, #ffff55, #ff5555);
+  border-radius: 14px;
+  z-index: -1;
+  filter: blur(8px);
+  opacity: 0.5;
+  animation: scienceBtnBorder 3s linear infinite;
+}
+
+@keyframes scienceBtnBorder {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* سوالات متن علوم */
+.text-question {
+  background: rgba(25,27,35,0.8);
+  border: 1px solid rgba(255,85,85,0.3);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+  animation: questionAppear 0.5s ease;
+}
+
+@keyframes questionAppear {
+  from { transform: translateX(-30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.text-question:hover {
+  border-color: rgba(255,170,0,0.6);
+  box-shadow: 0 0 20px rgba(255,85,85,0.2);
+  transform: translateY(-5px);
+}
+
+.text-question h3 {
+  color: #ffaaaa;
+  margin-bottom: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* دکمه مشاهده پاسخ */
+.answer-btn {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #ff5555, #ffaa00);
+  border: none;
+  border-radius: 10px;
+  color: #2b1700;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+  animation: answerBtnPulse 2s ease-in-out infinite;
+}
+
+@keyframes answerBtnPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.answer-btn:hover {
+  transform: translateY(-5px) scale(1.1);
+  box-shadow: 0 0 20px rgba(255,85,85,0.5);
+  animation: none;
+}
+
+.answer-content {
+  margin-top: 15px;
+  padding: 15px;
+  background: rgba(255,85,85,0.15);
+  border-radius: 10px;
+  border: 1px solid rgba(255,85,85,0.4);
+  color: #ffcccc;
+  line-height: 1.6;
+  display: none;
+  animation: answerReveal 0.5s ease;
+}
+
+@keyframes answerReveal {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.answer-content.show {
+  display: block;
+}
+
+/* سوالات چهارگزینه‌ای */
+.mcq-question {
+  background: rgba(25,27,35,0.8);
+  border: 2px solid rgba(255,85,85,0.3);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  animation: mcqFloat 4s ease-in-out infinite;
+}
+
+@keyframes mcqFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.mcq-question h3 {
+  color: #ffaaaa;
+  margin-bottom: 15px;
+  font-size: 18px;
+  line-height: 1.5;
+  animation: mcqTitlePulse 2s ease-in-out infinite;
+}
+
+@keyframes mcqTitlePulse {
+  0%, 100% { color: #ffaaaa; }
+  50% { color: #ffffaa; }
+}
+
+.options-container {
+  display: grid;
+  gap: 10px;
+}
+
+.option-btn {
+  position: relative;
+  padding: 12px 15px;
+  background: rgba(255,85,85,0.15);
+  border: 2px solid rgba(255,85,85,0.4);
+  border-radius: 10px;
+  color: #ffcccc;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: right;
+  font-size: 14px;
+  animation: optionBtnFloat 5s ease-in-out infinite;
+}
+
+@keyframes optionBtnFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.option-btn:hover:not(.correct):not(.incorrect) {
+  background: rgba(255,85,85,0.25);
+  transform: translateY(-5px);
+  border-color: rgba(255,170,0,0.6);
+  box-shadow: 0 0 15px rgba(255,85,85,0.3);
+  animation: none;
+}
+
+.option-btn.correct {
+  background: linear-gradient(135deg, #00ff88, #00cc66);
+  border-color: #00ff88;
+  color: #001316;
+  animation: correctPulse 0.5s ease, correctGlow 2s ease-in-out infinite;
+}
+
+@keyframes correctPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes correctGlow {
+  0%, 100% { 
+    box-shadow: 0 0 10px rgba(0,255,136,0.3);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(0,255,136,0.5),
+                0 0 30px rgba(0,204,102,0.4);
+  }
+}
+
+.option-btn.incorrect {
+  background: linear-gradient(135deg, #ff5555, #cc0000);
+  border-color: #ff5555;
+  color: #ffffff;
+  animation: incorrectShake 0.5s ease, incorrectGlow 2s ease-in-out infinite;
+}
+
+@keyframes incorrectShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+@keyframes incorrectGlow {
+  0%, 100% { 
+    box-shadow: 0 0 10px rgba(255,85,85,0.3);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(255,85,85,0.5),
+                0 0 30px rgba(204,0,0,0.4);
+  }
+}
+
+.option-letter {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  background: rgba(255,85,85,0.4);
+  border-radius: 50%;
+  text-align: center;
+  line-height: 28px;
+  margin-left: 10px;
+  font-weight: 700;
+  animation: optionLetterFloat 2s ease-in-out infinite;
+}
+
+@keyframes optionLetterFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.option-btn.correct .option-letter {
+  background: rgba(0,255,136,0.6);
+  animation: correctLetterSpin 1s linear infinite;
+}
+
+@keyframes correctLetterSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.option-btn.incorrect .option-letter {
+  background: rgba(255,0,0,0.6);
+  animation: incorrectLetterShake 0.5s ease-in-out infinite;
+}
+
+@keyframes incorrectLetterShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+/* ناوبری سوالات */
+.question-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 2px solid rgba(255,85,85,0.3);
+}
+
+.nav-btn {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #ff5555, #ffaa00);
+  border: none;
+  border-radius: 10px;
+  color: #2b1700;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  animation: navBtnGlow 2s ease-in-out infinite;
+}
+
+@keyframes navBtnGlow {
+  0%, 100% { 
+    box-shadow: 0 0 10px rgba(255,85,85,0.3);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(255,170,0,0.5);
+  }
+}
+
+.nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  animation: none;
+}
+
+.nav-btn:hover:not(:disabled) {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px rgba(255,85,85,0.5);
+  animation: none;
+}
+
+.question-counter {
+  color: #ffaaaa;
+  font-weight: 700;
+  font-size: 16px;
+  animation: counterPulse 2s ease-in-out infinite;
+}
+
+@keyframes counterPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.score-display {
+  text-align: center;
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(255,85,85,0.15);
+  border-radius: 12px;
+  border: 2px solid rgba(255,85,85,0.4);
+  animation: scoreDisplayFloat 3s ease-in-out infinite;
+}
+
+@keyframes scoreDisplayFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.score-display h3 {
+  color: #ffaaaa;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.score-value {
+  font-size: 32px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #ff5555, #ffaa00);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 10px rgba(255,85,85,0.3);
+  animation: scoreValueGlow 2s ease-in-out infinite;
+}
+
+@keyframes scoreValueGlow {
+  0%, 100% { 
+    text-shadow: 0 0 10px rgba(255,85,85,0.3);
+  }
+  50% { 
+    text-shadow: 0 0 20px rgba(255,170,0,0.5),
+                 0 0 30px rgba(255,85,85,0.4);
+  }
+}
+
+/* بخش‌های علوم */
+.section-btn {
+  width: 100%;
+  margin: 10px 0;
+  padding: 15px;
+  font-size: 18px;
+  background: linear-gradient(135deg, rgba(255,85,85,0.8), rgba(255,170,0,0.8));
+  border: 2px solid rgba(255,85,85,0.5);
+  border-radius: 10px;
+  color: #2b1700;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  animation: sectionBtnFloat 3s ease-in-out infinite;
+}
+
+@keyframes sectionBtnFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.section-btn:hover {
+  transform: translateY(-10px) scale(1.05);
+  background: linear-gradient(135deg, #ff5555, #ffaa00);
+  box-shadow: 0 0 25px rgba(255,85,85,0.6);
+  animation: none;
+}
+
+.section-btn.completed {
+  background: linear-gradient(135deg, #00ff88, #00cc66);
+  border-color: #00ff88;
+  animation: completedPulse 2s ease-in-out infinite;
+}
+
+@keyframes completedPulse {
+  0%, 100% { 
+    box-shadow: 0 0 15px rgba(0,255,136,0.3);
+  }
+  50% { 
+    box-shadow: 0 0 25px rgba(0,255,136,0.5),
+                0 0 35px rgba(0,204,102,0.4);
+  }
+}
+
+.complete-message {
+  text-align: center;
+  padding: 20px;
+  margin: 20px 0;
+  background: rgba(0,255,136,0.15);
+  border: 2px solid rgba(0,255,136,0.4);
+  border-radius: 12px;
+  color: #00ffaa;
+  animation: completeMessageGlow 2s ease-in-out infinite;
+}
+
+@keyframes completeMessageGlow {
+  0%, 100% { 
+    box-shadow: 0 0 10px rgba(0,255,136,0.2);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(0,255,136,0.4),
+                0 0 30px rgba(0,204,102,0.3);
+  }
+}
+
+/* ریسپانسیو */
+@media (max-width: 960px){
+  .wrap{flex-direction:column;align-items:stretch}
+  .science-buttons {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px){
+  .game-buttons {
+    grid-template-columns: 1fr;
+  }
+  .science-header h1 {
+    font-size: 24px;
+  }
+  .mcq-question h3 {
+    font-size: 16px;
+  }
+  .option-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .section-btn {
+    font-size: 16px;
+    padding: 12px;
+  }
+}
+</style>
+</head>
+<body class="bg-neon-dark" dir="rtl">
+
+<!-- مودال انتخاب بازی با دکمه‌های نئونی -->
+<div class="game-modal" id="gameModal">
+  <div class="game-container">
+    <div class="game-title">🎮 PRIVATE APK — انتخاب بازی</div>
+    <div class="game-subtitle">لطفا یکی از بازی‌های زیر را برای شروع انتخاب کنید</div>
+    
+    <div class="game-buttons">
+      <button class="game-btn-neon math" id="mathGameBtn">
+        <span class="game-icon">🔢</span>
+        <span class="game-name">بازی حدس عدد</span>
+        <span class="game-desc">حدس زدن عدد بین بازه مشخص شده</span>
+      </button>
+      
+      <button class="game-btn-neon science" id="scienceGameBtn">
+        <span class="game-icon">🔬</span>
+        <span class="game-name">بازی علوم هشتم</span>
+        <span class="game-desc">سوالات درس ۹ علوم هشتم</span>
+      </button>
+    </div>
+    
+    <div class="game-note">
+      شما می‌توانید در هر زمان با کلیک بر روی دکمه "بازگشت به منو" بازی را تغییر دهید
+    </div>
+  </div>
+</div>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<!-- بخش هدر -->
+<div class="header">
+  <div class="logo">PRIVATE APK</div>
+  <a href="#" class="back-to-menu" id="backToMenu" style="display:none;">
+    ← بازگشت به منو
+  </a>
+</div>
+
+<!-- محتوای بازی حدس عدد (مخفی در ابتدا) -->
+<div id="mathGameContent" class="hidden">
+  <div class="wrap">
+    <div class="panel" aria-label="پنل بازی حدس عدد">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="hearts" id="hearts" aria-label="قلب‌ها"></div>
+          <span class="infoText">❤️ فرصت‌هایت</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn-buy" id="buyBtn" aria-label="خرید قلب">🛒 خرید قلب</button>
+          <span class="infoText">حداکثر ۲ بار (حتی وقتی قلب‌ها کامل‌اند)</span>
+        </div>
+      </div>
+
+      <div class="inputRow">
+        <input type="number" id="guessInput" placeholder="عدد بین ۱ تا ۲۵۰۰" inputmode="numeric" aria-label="ورودی حدس عدد" />
+        <button class="btn btn-guess" id="guessBtn" aria-label="ارسال حدس">
+          🎯 حدس بزن
+          <span class="guessBadge">حدس‌ها: <span id="guessCount">0</span></span>
+        </button>
+      </div>
+
+      <div id="status" class="status" aria-live="polite">برای شروع، یک عدد حدس بزن.</div>
+
+      <button class="btn btn-settings" id="settingsBtn" aria-expanded="false">⚙️ تنظیمات</button>
+      <div class="settingsCard" id="settingsCard" aria-hidden="true">
+        <h4>درباره بازی</h4>
+        <p>بازی ساخته شده توسط پارسا مجرد</p>
+        <p>ایده پردازی توسط همکلاسی عزیزم حسین گلزاری</p>
+
+        <h4 style="margin-top:10px;">کد جایزه</h4>
+        <div class="settingsRow">
+          <input type="text" id="bonusCode" placeholder="کد جایزه را وارد کن..." aria-label="ورودی کد جایزه" />
+          <button class="btn" id="bonusBtn">بررسی کد</button>
+        </div>
+        <p style="margin-top:6px;color:#9bd1ff">کد «parsa» صفحه را قرمز می‌کند، «reset» به حالت عادی برمی‌گرداند.</p>
+
+        <h4 style="margin-top:10px;">حداقل و حداکثر عدد مجاز</h4>
+        <div class="settingsRow">
+          <input type="number" id="minInput" placeholder="حداقل (پیش‌فرض 1)" />
+          <input type="number" id="maxInput" placeholder="حداکثر (پیش‌فرض 2500)" />
+          <button class="btn" id="rangeBtn">ثبت بازه</button>
+        </div>
+
+        <h4 style="margin-top:10px;">امتیاز جاری</h4>
+        <div class="settingsRow">
+          <input type="text" id="scoreView" readonly value="0" />
+          <button class="btn" id="resetScoreBtn">ریست امتیاز</button>
+        </div>
+      </div>
+
+      <div class="final">
+        <div class="scoreBox" id="finalScore">امتیاز نهایی پس از پایان بازی نمایش داده می‌شود.</div>
+        <button class="btn btn-restart" id="restartBtn" style="display:none;">🔁 شروع دوباره</button>
+      </div>
+
+      <div style="height:140px"></div>
+    </div>
+
+    <div class="sidebar" aria-label="سایدبار لیست حدس‌ها">
+      <h3>لیست حدس‌ها</h3>
+      <ul class="guessList" id="guessList" aria-live="polite"></ul>
+      <div class="countBox">تعداد حدس‌ها: <strong id="sideGuessCount">0</strong></div>
+
+      <div class="menu">
+        <div class="menuGroupTitle">رنگ خطوط متحرک (شبکه):</div>
+        <div class="menuBtn" id="lineBlueBtn"><span class="menuIcon"></span><span class="menuText">آبی</span></div>
+        <div class="menuBtn" id="lineGreenBtn"><span class="menuIcon"></span><span class="menuText">سبز</span></div>
+        <div class="menuBtn" id="lineYellowBtn"><span class="menuIcon"></span><span class="menuText">زرد</span></div>
+        <div class="menuBtn" id="lineRedBtn"><span class="menuIcon" style="border-right-color:#ff5555"></span><span class="menuText">قرمز</span></div>
+
+        <div class="menuGroupTitle">رنگ پس‌زمینه پشت خطوط (تیره):</div>
+        <div class="menuBtn" id="bgBlueBtn"><span class="menuIcon"></span><span class="menuText">آبی</span></div>
+        <div class="menuBtn" id="bgGreenBtn"><span class="menuIcon"></span><span class="menuText">سبز</span></div>
+        <div class="menuBtn" id="bgYellowBtn"><span class="menuIcon"></span><span class="menuText">زرد</span></div>
+        <div class="menuBtn" id="bgRedBtn"><span class="menuIcon" style="border-right-color:#ff5555"></span><span class="menuText">قرمز</span></div>
+
+        <div class="menuGroupTitle">نوع پس‌زمینه:</div>
+        <div class="menuBtn" id="bgStyleNeonDark"><span class="menuIcon"></span><span class="menuText">نئونی تیره + نودها</span></div>
+        <div class="menuBtn" id="bgStyleNeonWhite"><span class="menuIcon"></span><span class="menuText">نئونی سفید + نودها</span></div>
+        <div class="menuBtn" id="bgStyleGalaxy"><span class="menuIcon"></span><span class="menuText">کهکشانی</span></div>
+        <div class="menuBtn" id="bgStyle3D"><span class="menuIcon"></span><span class="menuText">سه‌بعدی</span></div>
+
+        <div class="menuGroupTitle">ابزارها:</div>
+        <div class="menuBtn" id="cycleLinesBtn"><span class="menuIcon"></span><span class="menuText">🎨 چرخه نرم رنگ خطوط</span></div>
+        <div class="menuBtn" id="cycleBgBtn"><span class="menuIcon"></span><span class="menuText">🖼️ چرخه نرم رنگ پس‌زمینه</span></div>
+        <div class="menuBtn" id="hintBtn"><span class="menuIcon"></span><span class="menuText">💡 راهنمایی</span></div>
+        <div class="menuBtn" id="clearListBtn"><span class="menuIcon"></span><span class="menuText">🧹 پاک کردن لیست حدس‌ها</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- محتوای بازی علوم (مخفی در ابتدا) -->
+<div id="scienceGameContent" class="hidden">
+  <div class="game-content">
+    <!-- صفحه اصلی علوم -->
+    <div class="science-container" id="scienceHomePage">
+      <div class="science-header">
+        <h1>🔬 بازی علوم هشتم - درس ۹</h1>
+        <p>این بازی توسط پارسا مجرد ساخته شده، سوالات همکلاسی عزیزم محمد حیدری</p>
+      </div>
+      
+      <!-- بخش‌های بازی علوم -->
+      <div class="science-section">
+        <div class="section-title">📚 بخش ۱: سوالات متنی</div>
+        <div class="section-content">
+          <p>در این بخش ۱۰ سوال متن درس ۹ علوم هشتم را مطالعه می‌کنید. برای هر سوال می‌توانید با کلیک بر روی دکمه "مشاهده پاسخ" جواب صحیح را ببینید.</p>
+          <button class="section-btn" id="section1Btn" onclick="startSection(1)">شروع بخش ۱</button>
+        </div>
+      </div>
+      
+      <div class="science-section">
+        <div class="section-title">❓ بخش ۲: سوالات چهارگزینه‌ای (۱ تا ۵)</div>
+        <div class="section-content">
+          <p>۵ سوال چهارگزینه‌ای از درس ۹ علوم هشتم. اگر پاسخ صحیح را انتخاب کنید، گزینه سبز می‌شود. اگر اشتباه پاسخ دهید، گزینه قرمز می‌شود.</p>
+          <button class="section-btn" id="section2Btn" onclick="startSection(2)" disabled>قفل شده - ابتدا بخش ۱ را کامل کنید</button>
+        </div>
+      </div>
+      
+      <div class="science-section">
+        <div class="section-title">❓ بخش ۳: سوالات چهارگزینه‌ای (۶ تا ۱۰)</div>
+        <div class="section-content">
+          <p>۵ سوال چهارگزینه‌ای دیگر از درس ۹ علوم هشتم. پس از اتمام این بخش، امتیاز نهایی شما نمایش داده می‌شود.</p>
+          <button class="section-btn" id="section3Btn" onclick="startSection(3)" disabled>قفل شده - ابتدا بخش ۲ را کامل کنید</button>
+        </div>
+      </div>
+      
+      <div class="science-section">
+        <div class="section-title">🏆 بخش ۴: نتیجه نهایی</div>
+        <div class="section-content">
+          <p>در این بخش امتیاز نهایی شما نمایش داده می‌شود و می‌توانید بازی را از ابتدا شروع کنید.</p>
+          <button class="section-btn" id="section4Btn" onclick="startSection(4)" disabled>قفل شده - ابتدا بخش ۳ را کامل کنید</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- بخش ۱: سوالات متن -->
+    <div class="science-container" id="section1Content" style="display:none;">
+      <div class="science-header">
+        <h1>📚 بخش ۱: سوالات متن علوم هشتم</h1>
+        <p>این بخش توسط محمد حیدری طراحی شده است</p>
+      </div>
+      
+      <div class="text-question">
+        <h3>۱- چگونه می‌‌توان بادکنک را دارای بار الکتریکی نمود؟</h3>
+        <button class="answer-btn" onclick="toggleAnswer(1)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer1">
+          اگر بادکنکی را با پارچه پشمی یا موهای خشک و تمیز سر مالش دهیم، بادکنک و پارچه پشمی دارای بار الکتریکی می‌شوند.
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۲- چرا بادکنکی که باردار شده است می‌‌تواند به دیوار بچسبد؟</h3>
+        <button class="answer-btn" onclick="toggleAnswer(2)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer2">
+          چون بادکنک که از جنس پلاستیک است به پارچه پشمی مالش داده می‌شود، در نتیجه باردار شده و اثر القای الکتریکی، بادکنک به دیوار می‌‌چسبد.
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۳- چرا وقتی با پارچه خشک و تمیز پرزداری صفحه تلویزیون را تمیز می‌کنید پرزهای پارچه به صفحه تلویزیون می‌‌چسبد؟</h3>
+        <button class="answer-btn" onclick="toggleAnswer(3)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer3">
+          هنگام تمیز کردن در اثر مالش تلویزیون دارای بار الکتریکی منفی و پارچه مثبت می‌شود (الکترون ها از پارچه به صفحه تلویزیون منتقل می‌شوند) و در نتیجه به علت غیر هم نوع بودن بار این دو پرزهای پارچه به صفحه تلویزیون می‌‌چسبند.
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۴- چرا هنگامی که با شانه پلاستیکی موهای خشک و تمیز را شانه می‌کنید مو به دنبال شانه کشیده می‌شود؟</h3>
+        <button class="answer-btn" onclick="toggleAnswer(4)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer4">
+          در اثر تماس شانه با مو شانه بار (منفی) و مو بار (مثبت) پیدا می‌کنند به این علت جذب شانه شده و با آن کشیده و از حالت مرتب خرج می‌شوند.
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۵- چرا وقتی شانه پلاستیکی یا بادکنک را با موهای خشک سر مالش دهید و بعد آن را به باریکه آب نزدیک کنید. باریکه آب به طرف شانه یا بادکنک کشیده می‌شود؟</h3>
+        <button class="answer-btn" onclick="toggleAnswer(5)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer5">
+          در اثر مالش شانه با پارچه پشمی در آن بار الکتریکی منفی ایجاد می‌شود. در این حالت شانه منفی است مولکول های آب را (که دو سر مثبت و منفی دارند) از طرف قطب مثبت (در اثر القای الکتریکی) به خود جذب می‌کند.
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۶- هنگام مالش دو جسم به یکدیگر چه اتفاقی می‌‌افتد؟</h3>
+        <button class="answer-btn" onclick="toggleAnswer(6)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer6">
+          معمولا هر دوی آنها بار الکتریکی می‌شوند و بر یکدیگر نیرو وارد می‌کنند (وقتی جسمی دارای بار الکتریکی می‌شوند می‌‌تواند اجسام دیگر را جذب کند)
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۷- نیروی الکتریکی چیست؟</h3>
+        <button class="answer-btn" onclick="toggleAnswer(7)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer7">
+          نیرویی که اجسام دارای بار به یکدیگر وارد می‌کنند نیروی الکتریکی می‌‌نامیم نیروی الکتریکی به دو صورت دیده می‌شود: ربایشی و رانشی
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۸- دو نوع نیروی الکتریکی بین دو جسم با ذکر مثال بنویسید.</h3>
+        <button class="answer-btn" onclick="toggleAnswer(8)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer8">
+          الف: دافعه مانند دو بادکنک باردار شده یا قطب های همنام آهن ربا<br>
+          ب: جاذبه مانند جاذبه بین پارچه و بادکنک یا قطب های غیر همنام آهن ربا
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۹- دو نوع بار الکتریکی نام ببرید.</h3>
+        <button class="answer-btn" onclick="toggleAnswer(9)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer9">
+          بار الکتریکی منفی – بار الکتریکی مثبت
+        </div>
+      </div>
+      
+      <div class="text-question">
+        <h3>۱۰- دو قاعده‌ی بارهای الکتریکی را بنویسید.</h3>
+        <button class="answer-btn" onclick="toggleAnswer(10)">مشاهده پاسخ</button>
+        <div class="answer-content" id="answer10">
+          ۱) دو جسم که بار الکتریکی همنام دارند (هر دو منفی – یا هر دو مثبت) بر یکدیگر نیروی رانشی (دفع) وارد می‌کنند.<br>
+          ۲) دو جسم که بار الکتریکی غیر همنام (یکی منفی و دیگری مثبت) دارند بر یکدیگر نیروی ربایشی (جذب) وارد می‌کنند
+        </div>
+      </div>
+      
+      <div class="complete-message" id="section1Complete" style="display:none;">
+        🎉 تبریک! شما بخش ۱ را با موفقیت کامل کردید.<br>
+        حالا می‌توانید به بخش ۲ بروید.
+      </div>
+      
+      <div class="question-nav">
+        <button class="nav-btn" onclick="goToScienceHome()">← بازگشت به صفحه اصلی</button>
+        <button class="science-btn" onclick="completeSection(1)">
+          ✅ تکمیل بخش ۱ و رفتن به بخش بعدی
+        </button>
+      </div>
+    </div>
+
+    <!-- بخش ۲: سوالات چهارگزینه‌ای ۱ تا ۵ -->
+    <div class="science-container" id="section2Content" style="display:none;">
+      <div class="science-header">
+        <h1>❓ بخش ۲: سوالات چهارگزینه‌ای (۱ تا ۵)</h1>
+        <p>۵ سوال چهارگزینه‌ای از درس ۹ علوم هشتم</p>
+      </div>
+      
+      <div id="section2Questions">
+        <!-- سوالات اینجا با JavaScript ساخته می‌شوند -->
+      </div>
+      
+      <div class="complete-message" id="section2Complete" style="display:none;">
+        🎉 تبریک! شما بخش ۲ را با موفقیت کامل کردید.<br>
+        امتیاز شما در این بخش: <span id="section2Score">0</span> از 50<br>
+        حالا می‌توانید به بخش ۳ بروید.
+      </div>
+      
+      <div class="question-nav">
+        <button class="nav-btn" onclick="goToScienceHome()">← بازگشت به صفحه اصلی</button>
+        <button class="science-btn" onclick="completeSection(2)">
+          ✅ تکمیل بخش ۲ و رفتن به بخش بعدی
+        </button>
+      </div>
+    </div>
+
+    <!-- بخش ۳: سوالات چهارگزینه‌ای ۶ تا ۱۰ -->
+    <div class="science-container" id="section3Content" style="display:none;">
+      <div class="science-header">
+        <h1>❓ بخش ۳: سوالات چهارگزینه‌ای (۶ تا ۱۰)</h1>
+        <p>۵ سوال چهارگزینه‌ای دیگر از درس ۹ علوم هشتم</p>
+      </div>
+      
+      <div id="section3Questions">
+        <!-- سوالات اینجا با JavaScript ساخته می‌شوند -->
+      </div>
+      
+      <div class="complete-message" id="section3Complete" style="display:none;">
+        🎉 تبریک! شما بخش ۳ را با موفقیت کامل کردید.<br>
+        امتیاز شما در این بخش: <span id="section3Score">0</span> از 50<br>
+        حالا می‌توانید به بخش ۴ بروید.
+      </div>
+      
+      <div class="question-nav">
+        <button class="nav-btn" onclick="goToScienceHome()">← بازگشت به صفحه اصلی</button>
+        <button class="science-btn" onclick="completeSection(3)">
+          ✅ تکمیل بخش ۳ و رفتن به بخش بعدی
+        </button>
+      </div>
+    </div>
+
+    <!-- بخش ۴: نتیجه نهایی -->
+    <div class="science-container" id="section4Content" style="display:none;">
+      <div class="science-header">
+        <h1>🏆 بخش ۴: نتیجه نهایی</h1>
+        <p>نتایج بازی علوم هشتم</p>
+      </div>
+      
+      <div class="score-display">
+        <h3>امتیاز کلی شما:</h3>
+        <div class="score-value" id="finalScienceScore">0</div>
+        <p style="margin-top: 10px;">تعداد پاسخ‌های صحیح: <span id="totalCorrect">0</span> از 10</p>
+      </div>
+      
+      <div class="science-section">
+        <div class="section-title">📊 جزئیات نتایج</div>
+        <div class="section-content">
+          <p>بخش ۱ (سوالات متن): ✅ تکمیل شده</p>
+          <p>بخش ۲ (سوالات ۱ تا ۵): <span id="section2Result">0/50</span></p>
+          <p>بخش ۳ (سوالات ۶ تا ۱۰): <span id="section3Result">0/50</span></p>
+          <p>امتیاز کل: <span id="totalScore">0</span> از 100</p>
+        </div>
+      </div>
+      
+      <div class="complete-message">
+        🎊 بازی به پایان رسید!<br>
+        این بازی توسط پارسا مجرد ساخته شده و سوالات توسط محمد حیدری طراحی شده است.
+      </div>
+      
+      <div class="question-nav">
+        <button class="nav-btn" onclick="goToScienceHome()">← بازگشت به صفحه اصلی</button>
+        <button class="science-btn" onclick="restartScienceGame()">
+          🔄 شروع مجدد بازی
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== مدیریت انتخاب بازی ====================
+document.getElementById('mathGameBtn').addEventListener('click', () => {
+  document.getElementById('gameModal').classList.add('hidden');
+  document.getElementById('mathGameContent').classList.remove('hidden');
+  document.getElementById('backToMenu').style.display = 'flex';
+  startMathGame();
+});
+
+document.getElementById('scienceGameBtn').addEventListener('click', () => {
+  document.getElementById('gameModal').classList.add('hidden');
+  document.getElementById('scienceGameContent').classList.remove('hidden');
+  document.getElementById('backToMenu').style.display = 'flex';
+  showScienceHome();
+});
+
+document.getElementById('backToMenu').addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('gameModal').classList.remove('hidden');
+  document.getElementById('mathGameContent').classList.add('hidden');
+  document.getElementById('scienceGameContent').classList.add('hidden');
+  document.getElementById('backToMenu').style.display = 'none';
+});
+
+// ==================== متغیرهای بازی علوم ====================
+let currentScienceSection = 0;
+let scienceScores = {
+  section2: 0,
+  section3: 0
+};
+let completedSections = [];
+
+// سوالات بخش ۲ (۱ تا ۵)
+const section2Questions = [
+  {
+    question: "۱- چگونه می‌توان بادکنک را دارای بار الکتریکی نمود؟",
+    options: [
+      "با فوت کردن در آن",
+      "با مالش آن به پارچه پشمی یا موهای خشک",
+      "با قرار دادن آن در آب",
+      "با گرم کردن آن"
+    ],
+    correct: 1
+  },
+  {
+    question: "۲- چرا بادکنک باردار به دیوار می‌چسبد؟",
+    options: [
+      "به دلیل اثر القای الکتریکی",
+      "به دلیل چسبندگی دیوار",
+      "به دلیل گرمای دیوار",
+      "به دلیل رطوبت دیوار"
+    ],
+    correct: 0
+  },
+  {
+    question: "۳- وقتی صفحه تلویزیون را با پارچه خشک تمیز می‌کنیم، چرا پرزهای پارچه به صفحه می‌چسبد؟",
+    options: [
+      "به دلیل الکتریسیته ساکن ناشی از مالش",
+      "به دلیل چسبندگی صفحه تلویزیون",
+      "به دلیل گرمای تلویزیون",
+      "به دلیل نور تلویزیون"
+    ],
+    correct: 0
+  },
+  {
+    question: "۴- چرا موها به دنبال شانه پلاستیکی کشیده می‌شوند؟",
+    options: [
+      "شانه بار منفی و مو بار مثبت پیدا می‌کند",
+      "شانه بار مثبت و مو بار منفی پیدا می‌کند",
+      "هر دو بار مثبت پیدا می‌کنند",
+      "هر دو بار منفی پیدا می‌کنند"
+    ],
+    correct: 0
+  },
+  {
+    question: "۵- بار الکتریکی چند نوع است؟",
+    options: [
+      "یک نوع",
+      "دو نوع (مثبت و منفی)",
+      "سه نوع",
+      "چهار نوع"
+    ],
+    correct: 1
+  }
+];
+
+// سوالات بخش ۳ (۶ تا ۱۰)
+const section3Questions = [
+  {
+    question: "۶- دو جسم با بار همنام بر یکدیگر چه نیرویی وارد می‌کنند؟",
+    options: [
+      "نیروی ربایشی (جاذبه)",
+      "نیروی رانشی (دافعه)",
+      "هیچ نیرویی وارد نمی‌کنند",
+      "نیروی مغناطیسی"
+    ],
+    correct: 1
+  },
+  {
+    question: "۷- دو جسم با بار غیرهمنام بر یکدیگر چه نیرویی وارد می‌کنند؟",
+    options: [
+      "نیروی ربایشی (جاذبه)",
+      "نیروی رانشی (دافعه)",
+      "هیچ نیرویی وارد نمی‌کنند",
+      "نیروی مغناطیسی"
+    ],
+    correct: 0
+  },
+  {
+    question: "۸- نیروی الکتریکی چیست؟",
+    options: [
+      "نیرویی که اجسام دارای بار به یکدیگر وارد می‌کنند",
+      "نیرویی که آهن رباها به یکدیگر وارد می‌کنند",
+      "نیروی جاذبه زمین",
+      "نیروی اصطکاک"
+    ],
+    correct: 0
+  },
+  {
+    question: "۹- هنگام مالش دو جسم به یکدیگر چه اتفاقی می‌افتد؟",
+    options: [
+      "هر دو جسم باردار می‌شوند",
+      "فقط یکی باردار می‌شود",
+      "هیچ کدام باردار نمی‌شوند",
+      "هر دو گرم می‌شوند"
+    ],
+    correct: 0
+  },
+  {
+    question: "۱۰- کدام گزینه درباره بارهای الکتریکی نادرست است؟",
+    options: [
+      "بارهای همنام همدیگر را دفع می‌کنند",
+      "بارهای غیرهمنام همدیگر را جذب می‌کنند",
+      "فقط اجسام فلزی می‌توانند باردار شوند",
+      "اجسام پلاستیکی نیز می‌توانند باردار شوند"
+    ],
+    correct: 2
+  }
+];
+
+// ==================== توابع بازی علوم ====================
+function showScienceHome() {
+  document.getElementById('scienceHomePage').style.display = 'block';
+  document.getElementById('section1Content').style.display = 'none';
+  document.getElementById('section2Content').style.display = 'none';
+  document.getElementById('section3Content').style.display = 'none';
+  document.getElementById('section4Content').style.display = 'none';
+  
+  // به‌روزرسانی وضعیت دکمه‌ها
+  updateSectionButtons();
+}
+
+function startSection(sectionNumber) {
+  currentScienceSection = sectionNumber;
+  
+  // مخفی کردن همه بخش‌ها
+  document.getElementById('scienceHomePage').style.display = 'none';
+  document.getElementById('section1Content').style.display = 'none';
+  document.getElementById('section2Content').style.display = 'none';
+  document.getElementById('section3Content').style.display = 'none';
+  document.getElementById('section4Content').style.display = 'none';
+  
+  // نمایش بخش انتخاب شده
+  if (sectionNumber === 1) {
+    document.getElementById('section1Content').style.display = 'block';
+  } else if (sectionNumber === 2) {
+    document.getElementById('section2Content').style.display = 'block';
+    renderSectionQuestions(2);
+  } else if (sectionNumber === 3) {
+    document.getElementById('section3Content').style.display = 'block';
+    renderSectionQuestions(3);
+  } else if (sectionNumber === 4) {
+    document.getElementById('section4Content').style.display = 'block';
+    showFinalResults();
+  }
+}
+
+function updateSectionButtons() {
+  // بخش ۱ همیشه فعال است
+  document.getElementById('section1Btn').disabled = false;
+  document.getElementById('section1Btn').textContent = completedSections.includes(1) ? '✅ بخش ۱ (تکمیل شده)' : 'شروع بخش ۱';
+  document.getElementById('section1Btn').className = completedSections.includes(1) ? 'section-btn completed' : 'section-btn';
+  
+  // بخش ۲ فقط اگر بخش ۱ تکمیل شده باشد فعال است
+  const section2Btn = document.getElementById('section2Btn');
+  if (completedSections.includes(1)) {
+    section2Btn.disabled = false;
+    section2Btn.textContent = completedSections.includes(2) ? '✅ بخش ۲ (تکمیل شده)' : 'شروع بخش ۲';
+    section2Btn.className = completedSections.includes(2) ? 'section-btn completed' : 'section-btn';
+  } else {
+    section2Btn.disabled = true;
+    section2Btn.textContent = 'قفل شده - ابتدا بخش ۱ را کامل کنید';
+    section2Btn.className = 'section-btn';
+  }
+  
+  // بخش ۳ فقط اگر بخش ۲ تکمیل شده باشد فعال است
+  const section3Btn = document.getElementById('section3Btn');
+  if (completedSections.includes(2)) {
+    section3Btn.disabled = false;
+    section3Btn.textContent = completedSections.includes(3) ? '✅ بخش ۳ (تکمیل شده)' : 'شروع بخش ۳';
+    section3Btn.className = completedSections.includes(3) ? 'section-btn completed' : 'section-btn';
+  } else {
+    section3Btn.disabled = true;
+    section3Btn.textContent = 'قفل شده - ابتدا بخش ۲ را کامل کنید';
+    section3Btn.className = 'section-btn';
+  }
+  
+  // بخش ۴ فقط اگر بخش ۳ تکمیل شده باشد فعال است
+  const section4Btn = document.getElementById('section4Btn');
+  if (completedSections.includes(3)) {
+    section4Btn.disabled = false;
+    section4Btn.textContent = completedSections.includes(4) ? '✅ بخش ۴ (تکمیل شده)' : 'شروع بخش ۴';
+    section4Btn.className = completedSections.includes(4) ? 'section-btn completed' : 'section-btn';
+  } else {
+    section4Btn.disabled = true;
+    section4Btn.textContent = 'قفل شده - ابتدا بخش ۳ را کامل کنید';
+    section4Btn.className = 'section-btn';
+  }
+}
+
+function toggleAnswer(num) {
+  const answer = document.getElementById(`answer${num}`);
+  answer.classList.toggle('show');
+}
+
+function renderSectionQuestions(sectionNum) {
+  const questions = sectionNum === 2 ? section2Questions : section3Questions;
+  const containerId = sectionNum === 2 ? 'section2Questions' : 'section3Questions';
+  const container = document.getElementById(containerId);
+  
+  container.innerHTML = '';
+  
+  questions.forEach((q, index) => {
+    const questionDiv = document.createElement('div');
+    questionDiv.className = 'mcq-question';
+    questionDiv.id = `q${sectionNum}_${index}`;
+    
+    const questionHTML = `
+      <h3>${q.question}</h3>
+      <div class="options-container" id="options${sectionNum}_${index}">
+        ${q.options.map((option, optIndex) => `
+          <button class="option-btn" onclick="checkMCQAnswer(${sectionNum}, ${index}, ${optIndex})">
+            ${option}
+            <span class="option-letter">${String.fromCharCode(1570 + optIndex)}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    
+    questionDiv.innerHTML = questionHTML;
+    container.appendChild(questionDiv);
+  });
+}
+
+function checkMCQAnswer(sectionNum, questionIndex, selectedOption) {
+  const questions = sectionNum === 2 ? section2Questions : section3Questions;
+  const question = questions[questionIndex];
+  const questionDiv = document.getElementById(`q${sectionNum}_${questionIndex}`);
+  const optionButtons = questionDiv.querySelectorAll('.option-btn');
+  
+  // غیرفعال کردن همه دکمه‌ها
+  optionButtons.forEach(btn => {
+    btn.disabled = true;
+    btn.style.cursor = 'default';
+  });
+  
+  // مشخص کردن پاسخ صحیح و غلط
+  optionButtons.forEach((btn, index) => {
+    if (index === question.correct) {
+      btn.classList.add('correct');
+    } else if (index === selectedOption && index !== question.correct) {
+      btn.classList.add('incorrect');
+    }
+  });
+  
+  // به‌روزرسانی امتیاز
+  if (selectedOption === question.correct) {
+    if (sectionNum === 2) {
+      scienceScores.section2 += 10;
+    } else {
+      scienceScores.section3 += 10;
+    }
+  }
+}
+
+function completeSection(sectionNum) {
+  if (!completedSections.includes(sectionNum)) {
+    completedSections.push(sectionNum);
+    
+    // نمایش پیام تکمیل
+    const completeMessage = document.getElementById(`section${sectionNum}Complete`);
+    if (completeMessage) {
+      completeMessage.style.display = 'block';
+      
+      if (sectionNum === 2) {
+        document.getElementById('section2Score').textContent = scienceScores.section2;
+      } else if (sectionNum === 3) {
+        document.getElementById('section3Score').textContent = scienceScores.section3;
+      }
+    }
+    
+    // به‌روزرسانی دکمه‌ها در صفحه اصلی
+    updateSectionButtons();
+    
+    // اگر بخش ۴ تکمیل شده، نتایج نهایی را نشان بده
+    if (sectionNum === 3) {
+      setTimeout(() => {
+        alert('🎉 تبریک! شما همه بخش‌ها را کامل کردید.\nحالا می‌توانید به بخش ۴ بروید و نتایج نهایی را ببینید.');
+      }, 500);
+    }
+  }
+}
+
+function showFinalResults() {
+  const totalScore = scienceScores.section2 + scienceScores.section3;
+  const totalCorrect = (scienceScores.section2 + scienceScores.section3) / 10;
+  
+  document.getElementById('finalScienceScore').textContent = totalScore;
+  document.getElementById('totalCorrect').textContent = totalCorrect;
+  document.getElementById('section2Result').textContent = `${scienceScores.section2}/50`;
+  document.getElementById('section3Result').textContent = `${scienceScores.section3}/50`;
+  document.getElementById('totalScore').textContent = `${totalScore}/100`;
+  
+  // علامت‌گذاری بخش ۴ به عنوان تکمیل شده
+  if (!completedSections.includes(4)) {
+    completedSections.push(4);
+    updateSectionButtons();
+  }
+}
+
+function goToScienceHome() {
+  showScienceHome();
+}
+
+function restartScienceGame() {
+  // ریست همه متغیرها
+  currentScienceSection = 0;
+  scienceScores = {
+    section2: 0,
+    section3: 0
+  };
+  completedSections = [];
+  
+  // ریست همه پاسخ‌ها
+  document.querySelectorAll('.answer-content').forEach(el => {
+    el.classList.remove('show');
+  });
+  
+  // ریست سوالات چهارگزینه‌ای
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.classList.remove('correct', 'incorrect');
+    btn.disabled = false;
+    btn.style.cursor = 'pointer';
+  });
+  
+  // مخفی کردن پیام‌های تکمیل
+  for (let i = 1; i <= 4; i++) {
+    const msg = document.getElementById(`section${i}Complete`);
+    if (msg) msg.style.display = 'none';
+  }
+  
+  // برگشت به صفحه اصلی
+  showScienceHome();
+  
+  alert('🎮 بازی از ابتدا شروع شد!');
+}
+
+// ==================== ابزارهای رنگ و Canvas ====================
+function parseRGBA(str){
+  const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+  if(!m) return [0,0,0,1];
+  return [parseInt(m[1]),parseInt(m[2]),parseInt(m[3]), m[4]?parseFloat(m[4]):1];
+}
+function mixRGBA(c1,c2,t){
+  const a = parseRGBA(c1), b = parseRGBA(c2);
+  const r = Math.round(a[0] + (b[0]-a[0])*t);
+  const g = Math.round(a[1] + (b[1]-a[1])*t);
+  const b2 = Math.round(a[2] + (b[2]-a[2])*t);
+  const alpha = a[3] + (b[3]-a[3])*t;
+  return `rgba(${r},${g},${b2},${alpha.toFixed(3)})`;
+}
+function easeInOut(t){ return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
+
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+function resize(){canvas.width = window.innerWidth; canvas.height = window.innerHeight;}
+resize(); window.addEventListener('resize', resize);
+
+const nodes = [];
+const LINKS = 2;
+for(let i=0;i<120;i++){
+  nodes.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    dx: (Math.random()-0.5)*0.9,
+    dy: (Math.random()-0.5)*0.9,
+    r: 1 + Math.random()*2
+  });
+}
+
+let lineColorMode = 0;
+let bgColorMode = 0;
+
+const linePalettes = {
+  0: ["rgba(0,245,255,ALPHA)","rgba(0,255,136,ALPHA)"],
+  1: ["rgba(0,160,255,ALPHA)","rgba(0,90,210,ALPHA)"],
+  2: ["rgba(0,255,160,ALPHA)","rgba(0,200,90,ALPHA)"],
+  3: ["rgba(255,255,120,ALPHA)","rgba(210,180,0,ALPHA)"],
+  4: ["rgba(255,85,85,ALPHA)","rgba(255,120,120,ALPHA)"]
+};
+const glowPalettes = {
+  0: ["rgba(0,245,255,0.90)","rgba(0,255,136,0.50)"],
+  1: ["rgba(0,160,255,0.90)","rgba(0,90,210,0.50)"],
+  2: ["rgba(0,255,160,0.90)","rgba(0,200,90,0.50)"],
+  3: ["rgba(255,255,120,0.90)","rgba(210,180,0,0.50)"],
+  4: ["rgba(255,85,85,0.90)","rgba(255,120,120,0.50)"]
+};
+const bgColors = {
+  0: 'var(--bg)',
+  1: 'rgb(0,18,31)',
+  2: 'rgb(0,20,15)',
+  3: 'rgb(26,21,0)',
+  4: 'rgb(31,0,0)'
+};
+
+let lineCycleActive = false;
+let bgCycleActive = false;
+let lineCycleT = 0;
+let lineCycleFrom = 0;
+let lineCycleTo = 1;
+let bgCycleT = 0;
+let bgCycleFrom = 0;
+let bgCycleTo = 1;
+
+let bgStyleMode = 0;
+
+function applyBgStyle(){
+  document.body.classList.remove('bg-neon-dark','bg-neon-white','bg-galaxy','bg-3d');
+  if(bgStyleMode===0) document.body.classList.add('bg-neon-dark');
+  if(bgStyleMode===1) document.body.classList.add('bg-neon-white');
+  if(bgStyleMode===2) document.body.classList.add('bg-galaxy');
+  if(bgStyleMode===3) document.body.classList.add('bg-3d');
+}
+
+function setBgImmediate(mode){
+  bgColorMode = mode;
+  document.body.style.backgroundColor = bgColors[mode];
+}
+
+function startLineCycle(){
+  if(lineCycleActive) return;
+  lineCycleActive = true;
+  lineCycleFrom = lineColorMode;
+  lineCycleTo = (lineColorMode+1)%5;
+  lineCycleT = 0;
+}
+function stopLineCycle(){ lineCycleActive = false; }
+function startBgCycle(){
+  if(bgCycleActive) return;
+  bgCycleActive = true;
+  bgCycleFrom = bgColorMode;
+  bgCycleTo = (bgColorMode+1)%5;
+  bgCycleT = 0;
+}
+function stopBgCycle(){ bgCycleActive = false; }
+
+function drawBG(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(lineCycleActive){
+    lineCycleT = Math.min(1, lineCycleT + 0.01);
+    if(lineCycleT>=1){
+      lineColorMode = lineCycleTo;
+      lineCycleFrom = lineColorMode;
+      lineCycleTo = (lineColorMode+1)%5;
+      lineCycleT = 0;
+    }
+  }
+  if(bgCycleActive){
+    bgCycleT = Math.min(1, bgCycleT + 0.01);
+    if(bgCycleT>=1){
+      bgColorMode = bgCycleTo;
+      setBgImmediate(bgColorMode);
+      bgCycleFrom = bgColorMode;
+      bgCycleTo = (bgColorMode+1)%5;
+      bgCycleT = 0;
+    }
+  }
+
+  const tEase = easeInOut(lineCycleT);
+
+  for(let i=0;i<nodes.length;i++){
+    const a = nodes[i];
+    let nearest = [];
+    for(let j=0;j<nodes.length;j++){
+      if(i===j) continue;
+      const b = nodes[j];
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if(d<220) nearest.push({b, d});
+    }
+    nearest.sort((m,n)=>m.d-n.d);
+    nearest = nearest.slice(0, LINKS);
+    nearest.forEach(({b,d})=>{
+      const alphaBase = Math.max(0, 0.5 - d/220);
+      const grad = ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+
+      const from = linePalettes[lineCycleActive ? lineCycleFrom : lineColorMode];
+      const to   = linePalettes[lineCycleActive ? lineCycleTo   : lineColorMode];
+      const c0From = from[0].replace('ALPHA', alphaBase.toFixed(3));
+      const c1From = from[1].replace('ALPHA', alphaBase.toFixed(3));
+      const c0To   = to[0].replace('ALPHA', alphaBase.toFixed(3));
+      const c1To   = to[1].replace('ALPHA', alphaBase.toFixed(3));
+
+      grad.addColorStop(0, mixRGBA(c0From, c0To, tEase));
+      grad.addColorStop(1, mixRGBA(c1From, c1To, tEase));
+
+      ctx.strokeStyle = grad; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    });
+  }
+
+  nodes.forEach(n=>{
+    n.x += n.dx; n.y += n.dy;
+    if(n.x<0||n.x>canvas.width) n.dx*=-1;
+    if(n.y<0||n.y>canvas.height) n.dy*=-1;
+
+    const fromG = glowPalettes[lineCycleActive ? lineCycleFrom : lineColorMode];
+    const toG   = glowPalettes[lineCycleActive ? lineCycleTo   : lineColorMode];
+
+    const g = ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,12);
+    g.addColorStop(0, mixRGBA(fromG[0], toG[0], tEase));
+    g.addColorStop(0.5, mixRGBA(fromG[1], toG[1], tEase));
+    g.addColorStop(1,"rgba(0,0,0,0)");
+
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(n.x,n.y,n.r+1,0,Math.PI*2); ctx.fill();
+  });
+
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+// ==================== توابع بازی حدس عدد ====================
+let audioCtx = null;
+function playClick(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 420;
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.08);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime+0.09);
+  }catch(e){}
+}
+
+let minVal = 1;
+let maxVal = 2500;
+let target = Math.floor(Math.random()*(maxVal-minVal+1))+minVal;
+let hearts = 8;
+let buyLeft = 2;
+let guesses = 0;
+let score = 0;
+let yellowCardCount = 0;
+
+function startMathGame() {
+  // ریست متغیرهای بازی
+  target = Math.floor(Math.random()*(maxVal-minVal+1))+minVal;
+  hearts = 8;
+  buyLeft = 2;
+  guesses = 0;
+  score = 0;
+  yellowCardCount = 0;
+  
+  // ریست نمایش
+  renderHearts();
+  updateCounts();
+  document.getElementById('guessList').innerHTML = '';
+  setStatus('', 'برای شروع، یک عدد حدس بزن.');
+  document.getElementById('finalScore').textContent = 'امتیاز نهایی پس از پایان بازی نمایش داده می‌شود.';
+  document.getElementById('restartBtn').style.display = 'none';
+  document.getElementById('guessBtn').disabled = false;
+  document.getElementById('guessInput').disabled = false;
+  document.getElementById('buyBtn').disabled = false;
+  document.getElementById('guessInput').value = '';
+  applyBgStyle();
+}
+
+function renderHearts(){
+  const heartsEl = document.getElementById('hearts');
+  heartsEl.innerHTML = '';
+  for(let i=0;i<hearts;i++){
+    const s = document.createElement('span');
+    s.className = 'heart';
+    s.textContent = '❤️';
+    heartsEl.appendChild(s);
+  }
+}
+
+function updateCounts(){
+  document.getElementById('guessCount').textContent = guesses.toString();
+  document.getElementById('sideGuessCount').textContent = guesses.toString();
+  document.getElementById('scoreView').value = score.toString();
+}
+
+function addGuessToList(val, relation, heartsLost = 0){
+  const li = document.createElement('li');
+  const left = document.createElement('div');
+  left.className = 'guessMeta';
+  const num = document.createElement('strong'); 
+  num.textContent = val.toString();
+  const badge = document.createElement('span'); 
+  badge.className = 'badge';
+
+  if(relation==='ok'){
+    badge.classList.add('badge-ok'); 
+    badge.textContent = '✅ درست';
+  }else if(relation==='high'){
+    badge.classList.add('badge-high'); 
+    badge.textContent = '⬆️ عدد پایین‌تره';
+  }else if(relation==='low'){
+    badge.classList.add('badge-low'); 
+    badge.textContent = '⬇️ عدد بالاتره';
+  }else if(relation==='warn'){
+    badge.classList.add('badge-warn'); 
+    badge.textContent = `🟨 خارج از محدوده`;
+  }else if(relation==='red'){
+    badge.classList.add('badge-red-card'); 
+    badge.textContent = `🟥 کارت قرمز! ${heartsLost} قلب`;
+  }
+
+  left.appendChild(num); 
+  left.appendChild(badge);
+  const right = document.createElement('span');
+  right.style.opacity = .7; 
+  right.textContent = '#'+guesses;
+  li.appendChild(left); 
+  li.appendChild(right);
+  document.getElementById('guessList').appendChild(li);
+  document.getElementById('guessList').scrollTop = document.getElementById('guessList').scrollHeight;
+}
+
+function setStatus(type, text){
+  const statusEl = document.getElementById('status');
+  statusEl.className = 'status ' + (type||'');
+  statusEl.textContent = text;
+}
+
+function checkGameOver(win=false){
+  if(win){
+    setStatus('good', '🎉 درست حدس زدی! تبریک!');
+    endGame(true);
+    return true;
+  }
+  if(hearts<=0){
+    setStatus('bad', '💀 قلب‌هات تموم شد!');
+    endGame(false);
+    return true;
+  }
+  return false;
+}
+
+function endGame(win){
+  const final = win ? (hearts*10 - guesses*2) : (guesses*-5);
+  score = final;
+  const finalText = `امتیاز نهایی: ${final}`;
+  document.getElementById('finalScore').textContent = finalText;
+  document.getElementById('restartBtn').style.display = 'inline-block';
+  document.getElementById('guessBtn').disabled = true;
+  document.getElementById('guessInput').disabled = true;
+  document.getElementById('buyBtn').disabled = true;
+  updateCounts();
+}
+
+function restartGame(){
+  target = Math.floor(Math.random()*(maxVal-minVal+1))+minVal;
+  hearts = 8;
+  buyLeft = 2; 
+  guesses = 0; 
+  score = 0;
+  yellowCardCount = 0;
+  renderHearts(); 
+  updateCounts();
+  document.getElementById('guessList').innerHTML = '';
+  setStatus('', 'برای شروع، یک عدد حدس بزن.');
+  document.getElementById('finalScore').textContent = 'امتیاز نهایی پس از پایان بازی نمایش داده می‌شود.';
+  document.getElementById('restartBtn').style.display = 'none';
+  document.getElementById('guessBtn').disabled = false;
+  document.getElementById('guessInput').disabled = false;
+  document.getElementById('buyBtn').disabled = false;
+  applyBgStyle();
+}
+
+function buyHeart(){
+  if(buyLeft<=0){
+    setStatus('warn', '🟨 خرید قلب محدود است! فقط ۲ بار مجاز بود.');
+    return;
+  }
+  buyLeft -= 1;
+  hearts += 1;
+  renderHearts();
+  setStatus('', `❤️ یک قلب اضافه شد! باقی‌مانده خرید: ${buyLeft}`);
+}
+
+function applyRange(){
+  const minV = parseInt((document.getElementById('minInput').value||'').trim(), 10);
+  const maxV = parseInt((document.getElementById('maxInput').value||'').trim(), 10);
+  if(isNaN(minV)||isNaN(maxV)){
+    setStatus('warn', '🟨 لطفاً حداقل و حداکثر را صحیح وارد کن.');
+    return;
+  }
+  if(minV<1){ 
+    setStatus('warn', '🟨 حداقل نمی‌تواند کمتر از ۱ باشد.'); 
+    return; 
+  }
+  if(maxV<=minV){ 
+    setStatus('warn', '🟨 حداکثر باید بزرگ‌تر از حداقل باشد.'); 
+    return; 
+  }
+  minVal = minV; 
+  maxVal = maxV;
+  target = Math.floor(Math.random()*(maxVal-minVal+1))+minVal;
+  setStatus('', `📐 بازه تنظیم شد: ${minVal} تا ${maxVal} — عدد هدف جدید انتخاب شد.`);
+}
+
+function resetScore(){
+  score = 0;
+  updateCounts();
+  setStatus('', '🔄 امتیاز جاری به ۰ ریست شد.');
+}
+
+function makeGuess(){
+  const raw = document.getElementById('guessInput').value.trim();
+  const val = parseInt(raw, 10);
+  document.getElementById('guessInput').value = '';
+
+  if(isNaN(val)){
+    setStatus('warn', '🟨 لطفاً یک عدد معتبر وارد کن.');
+    return;
+  }
+
+  // بررسی آیا عدد خارج از محدوده است
+  if(val<minVal || val>maxVal){
+    guesses += 1;
+    updateCounts();
+    
+    // سیستم کارت زرد/قرمز
+    yellowCardCount += 1;
+    let heartsToLose = 0;
+    
+    if (yellowCardCount === 1) {
+      heartsToLose = 1;
+      setStatus('warn', `🟨 کارت زرد! ${heartsToLose} قلب کم شد.`);
+      addGuessToList(val, 'warn');
+    } else if (yellowCardCount === 2) {
+      heartsToLose = 2;
+      setStatus('warn', `🟨 کارت زرد! ${heartsToLose} قلب کم شد.`);
+      addGuessToList(val, 'warn');
+    } else if (yellowCardCount >= 3) {
+      heartsToLose = 4;
+      setStatus('warn', `🟥 کارت قرمز! ${heartsToLose} قلب کم شد.`);
+      addGuessToList(val, 'red', heartsToLose);
+      yellowCardCount = 0;
+    }
+    
+    hearts = Math.max(0, hearts - heartsToLose);
+    score -= heartsToLose * 5;
+    renderHearts();
+    updateCounts();
+    
+    if(checkGameOver(false)) return;
+    return;
+  }
+
+  // اگر عدد در محدوده باشد، شمارنده کارت زرد را صفر کن
+  yellowCardCount = 0;
+  
+  guesses += 1;
+  updateCounts();
+
+  if(val === target){
+    addGuessToList(val,'ok');
+    setStatus('good', '🎯 عالی! دقیقاً درست حدس زدی.');
+    checkGameOver(true);
+    return;
+  }
+
+  hearts = Math.max(0, hearts-1);
+  renderHearts();
+  
+  // پیام‌های ساده‌تر
+  if(val > target){
+    addGuessToList(val, 'high');
+    setStatus('bad', '↘️ عدد پایین‌تره.');
+  }else{
+    addGuessToList(val, 'low');
+    setStatus('bad', '↗️ عدد بالاتره.');
+  }
+  if(checkGameOver(false)) return;
+}
+
+function toggleSettings(){
+  const settingsCard = document.getElementById('settingsCard');
+  const open = settingsCard.style.display === 'block';
+  settingsCard.style.display = open ? 'none' : 'block';
+  document.getElementById('settingsBtn').setAttribute('aria-expanded', (!open).toString());
+  settingsCard.setAttribute('aria-hidden', open.toString());
+}
+
+function checkBonus(){
+  const code = document.getElementById('bonusCode').value.trim().toLowerCase();
+  if(code === 'parsa'){
+    document.body.style.backgroundColor = 'red';
+    setStatus('good', '🎁 کد جایزه فعال شد! صفحه قرمز شد.');
+  }else if(code === 'reset'){
+    applyBgStyle();
+    setStatus('', '🔄 صفحه به حالت عادی برگشت.');
+  }else{
+    setStatus('warn', '🟨 کد صحیح نیست.');
+  }
+}
+
+function showHint(){
+  setStatus('', `💡 راهنمایی: بازه‌ی درست ${minVal} تا ${maxVal} است. خارج از این محدوده کارت زرد/قرمز می‌گیری.`);
+}
+
+function clearList(){
+  document.getElementById('guessList').innerHTML = '';
+  setStatus('', '🧹 لیست حدس‌ها پاک شد.');
+}
+
+function setLineMode(mode){
+  lineColorMode = mode;
+  const colors = ['آبی+سبز', 'آبی', 'سبز', 'زرد', 'قرمز'];
+  setStatus('', `🎨 رنگ خطوط: ${colors[mode]}`);
+}
+
+function setBgMode(mode){
+  bgColorMode = mode;
+  setBgImmediate(mode);
+  const colors = ['تیره', 'آبی', 'سبز', 'زرد', 'قرمز'];
+  setStatus('', `🖼️ رنگ پس‌زمینه تیره: ${colors[mode]}`);
+}
+
+function toggleLineCycle(){
+  if(lineCycleActive){
+    stopLineCycle();
+    setStatus('', '⏹️ چرخه نرم رنگ خطوط متوقف شد.');
+  }else{
+    startLineCycle();
+    setStatus('', '▶️ چرخه نرم رنگ خطوط فعال شد.');
+  }
+}
+
+function toggleBgCycle(){
+  if(bgCycleActive){
+    stopBgCycle();
+    setStatus('', '⏹️ چرخه نرم رنگ پس‌زمینه متوقف شد.');
+  }else{
+    startBgCycle();
+    setStatus('', '▶️ چرخه نرم رنگ پس‌زمینه فعال شد.');
+  }
+}
+
+function setBgStyleMode(mode){
+  bgStyleMode = mode;
+  applyBgStyle();
+  const styles = ['نئونی تیره', 'نئونی سفید', 'کهکشانی', 'سه‌بعدی'];
+  setStatus('', `🌌 نوع پس‌زمینه: ${styles[mode]}`);
+}
+
+// ==================== Event Listeners ====================
+// بازی حدس عدد
+document.getElementById('buyBtn').addEventListener('click', buyHeart);
+document.getElementById('guessBtn').addEventListener('click', makeGuess);
+document.getElementById('settingsBtn').addEventListener('click', toggleSettings);
+document.getElementById('bonusBtn').addEventListener('click', checkBonus);
+document.getElementById('restartBtn').addEventListener('click', restartGame);
+document.getElementById('rangeBtn').addEventListener('click', applyRange);
+document.getElementById('resetScoreBtn').addEventListener('click', resetScore);
+document.getElementById('hintBtn').addEventListener('click', showHint);
+document.getElementById('clearListBtn').addEventListener('click', clearList);
+
+document.getElementById('guessInput').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter' && !document.getElementById('guessBtn').disabled) makeGuess();
+});
+
+// کنترل رنگ و پس‌زمینه
+document.getElementById('lineBlueBtn').addEventListener('click', ()=>{ setLineMode(1); });
+document.getElementById('lineGreenBtn').addEventListener('click', ()=>{ setLineMode(2); });
+document.getElementById('lineYellowBtn').addEventListener('click', ()=>{ setLineMode(3); });
+document.getElementById('lineRedBtn').addEventListener('click', ()=>{ setLineMode(4); });
+
+document.getElementById('bgBlueBtn').addEventListener('click', ()=>{ setBgMode(1); });
+document.getElementById('bgGreenBtn').addEventListener('click', ()=>{ setBgMode(2); });
+document.getElementById('bgYellowBtn').addEventListener('click', ()=>{ setBgMode(3); });
+document.getElementById('bgRedBtn').addEventListener('click', ()=>{ setBgMode(4); });
+
+document.getElementById('cycleLinesBtn').addEventListener('click', toggleLineCycle);
+document.getElementById('cycleBgBtn').addEventListener('click', toggleBgCycle);
+
+document.getElementById('bgStyleNeonDark').addEventListener('click', ()=>setBgStyleMode(0));
+document.getElementById('bgStyleNeonWhite').addEventListener('click', ()=>setBgStyleMode(1));
+document.getElementById('bgStyleGalaxy').addEventListener('click', ()=>setBgStyleMode(2));
+document.getElementById('bgStyle3D').addEventListener('click', ()=>setBgStyleMode(3));
+
+// کلیک صدا
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.btn, .menuBtn, .game-btn-neon, .science-btn, .section-btn, .answer-btn, .option-btn, .nav-btn');
+  if(btn){
+    playClick();
+  }
+});
+
+document.addEventListener('touchstart',()=>{}, {passive:true});
+
+// ==================== مقداردهی اولیه ====================
+applyBgStyle();
+setBgImmediate(bgColorMode);
+</script>
+</body>
+</html>
